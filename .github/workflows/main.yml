@@ -1,41 +1,45 @@
-name: SpyLinux Build
+name: SpyLinux Frost v0.19
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
-  preflight:
+  validation:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
 
     steps:
-      - name: Check environment
-        run: |
-          uname -a
-          lscpu
-          free -h
-          df -h
+      - name: Download sources
+        uses: actions/checkout@v4
 
-      - name: Install build tools
+      - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
+            unzip \
             qemu-system-x86 \
             xorriso \
             squashfs-tools \
             libglib2.0-bin \
-            podman
+            podman \
+            python3 \
+            nodejs
 
-      - name: Verify tools
+      - name: Extract SpyLinux
         run: |
-          qemu-system-x86_64 --version
-          xorriso -version
-          mksquashfs -version
-          glib-compile-schemas --version
-          podman --version
+          mkdir spylinux
+          unzip -q SpyLinux-v0.19-Release-Identity.zip -d spylinux
+
+      - name: Test SpyLinux
+        working-directory: spylinux
+        run: |
+          python3 -m unittest discover -s tests -v
+
+      - name: Check build environment
+        working-directory: spylinux
+        run: |
+          python3 scripts/preflight.py
           df -h
