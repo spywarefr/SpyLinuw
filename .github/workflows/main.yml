@@ -1,0 +1,41 @@
+name: SpyLinux Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check environment
+        run: |
+          uname -a
+          lscpu
+          free -h
+          df -h
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            qemu-system-x86 \
+            xorriso \
+            squashfs-tools \
+            libglib2.0-bin \
+            podman
+
+      - name: Verify tools
+        run: |
+          qemu-system-x86_64 --version
+          xorriso -version
+          mksquashfs -version
+          glib-compile-schemas --version
+          podman --version
+          df -h
